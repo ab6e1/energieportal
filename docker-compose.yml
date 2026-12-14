@@ -1,0 +1,12 @@
+# Lokale Entwicklungsumgebung: PostgreSQL. Backend/Frontend laufen per mvn/npm (siehe README).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: energieportal
+      POSTGRES_USER: energie
+      POSTGRES_PASSWORD: energie
+    ports: ["5432:5432"]
+    volumes: [db:/var/lib/postgresql/data]
+volumes:
+  db:

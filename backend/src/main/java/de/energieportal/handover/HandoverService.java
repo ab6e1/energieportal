@@ -103,7 +103,7 @@ public class HandoverService {
         Map<String, Boolean> consents = new HashMap<>();
         orders.consentsOf(o.getId()).forEach(c -> consents.put(c.getTyp().name(), c.isErteilt()));
         s.add(new Section("Abschluss", fields(
-                "Datum der Unterschrift", o.getUnterschriftAm() == null ? null : o.getUnterschriftAm().toString(),
+                "Datum der Unterschrift", o.getUnterschriftAm() == null ? null : fmt(o.getUnterschriftAm().atZone(java.time.ZoneId.of("Europe/Berlin")).toLocalDate()),
                 "Unterschrift (Name)", o.getUnterschriftName(),
                 "Belieferung vor Ablauf der Widerrufsfrist", yesNo(consents.get("VORZEITIGE_BELIEFERUNG")),
                 "Rechnungsversand per Post", o.isRechnungPerPost() ? "ja" : "nein",
