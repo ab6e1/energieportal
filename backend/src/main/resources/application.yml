@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: energieportal
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/energieportal}
+    username: ${DB_USER:energie}
+    password: ${DB_PASSWORD:energie}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
+      republish-outstanding-events-on-restart: true
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+energieportal:
+  seed-demo-data: ${SEED_DEMO_DATA:true}
+  # Versionen der Rechtstexte, die bei Einwilligungen gespeichert werden.
+  legal-text-versions:
+    agb: "AGB-Lieferant-v1"
+    datenschutz: "DS-v1"
+    widerrufsbelehrung: "WB-v1"
+  # 32-Byte-Schlüssel (Base64) für die Verschlüsselung der IBAN. In Produktion zwingend per Umgebungsvariable setzen!
+  iban-key: ${IBAN_KEY:ZGV2LW9ubHkta2V5LWRvLW5vdC11c2UtaW4tcHJvZCE=}

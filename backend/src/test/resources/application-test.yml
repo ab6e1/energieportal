@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/energieportal_test}
+  flyway:
+    clean-disabled: false
+energieportal:
+  seed-demo-data: false
