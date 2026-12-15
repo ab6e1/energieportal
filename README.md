@@ -30,7 +30,11 @@ cd frontend && npm install && npm run dev   # http://localhost:3000
 Demo-Konten (Passwort `Demo-Zugang-2026!`): `kunde@`, `backoffice@`, `vertrieb@`, `admin@`, `freigabe@demo.local`.
 Demo-Tarife sind **fiktiv**.
 
-## Produktion – Pflicht-Konfiguration
+## Produktion
+Docker-Images (ohne Root), `deploy/compose.prod.yml` mit Caddy (automatisches HTTPS), PostgreSQL, täglicher Sicherung und optional Prometheus.
+Schritt für Schritt: **[docs/BETRIEB.md](docs/BETRIEB.md)** (Erststart, Jitsi, Backup/Restore, Überwachung, Updates, Sicherheitsvorfall).
+
+### Pflicht-Konfiguration
 | Variable | Zweck |
 |---|---|
 | `SEED_DEMO_DATA=false` | keine Demo-Konten/-Tarife |
@@ -59,4 +63,4 @@ node scripts/e2e-gewerbe.mjs  # Browser-Durchstich Gewerbe, Termin, Angebot, Pro
 
 ## Noch nicht enthalten (nächste Inkremente)
 Vertragsübersicht/Zählerstände, Offline-Annahme auch für Privataufträge, Kalender-Einladung (ICS),
-Betrieb (Docker-Images, Reverse-Proxy, Backups, Monitoring), S3-Dokumentablage, Lieferanten-API-Adapter.
+Schlüsselrotation, verteiltes Rate-Limit (mehrere Instanzen), S3-Dokumentablage, Lieferanten-API-Adapter, Keycloak/SSO.

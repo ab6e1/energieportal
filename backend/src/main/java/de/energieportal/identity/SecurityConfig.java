@@ -59,7 +59,8 @@ class SecurityConfig {
                         "/api/auth/mfa", "/api/auth/mfa/setup").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/public/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
-                .requestMatchers("/actuator/health", "/error").permitAll()
+                // Actuator läuft auf dem internen Management-Port (management.server.port), siehe deploy/.
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/prometheus", "/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/backoffice/**").hasAnyRole("BACKOFFICE", "ADMIN")
                 .requestMatchers("/api/vertrieb/**").hasAnyRole("VERTRIEB", "ADMIN")

@@ -23,6 +23,9 @@ spring:
       republish-outstanding-events-on-restart: true
 server:
   port: ${PORT:8080}
+  # Hinter dem Reverse-Proxy: X-Forwarded-For/-Proto auswerten (Tomcat vertraut nur internen Adressen).
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  shutdown: graceful
   servlet:
     session:
       cookie:
@@ -32,6 +35,10 @@ server:
       timeout: 30m
 energieportal:
   seed-demo-data: ${SEED_DEMO_DATA:true}
+  # Erstes Administrationskonto in Produktion (nur beim ersten Start, danach entfernen).
+  initial-admin:
+    email: ${INITIAL_ADMIN_EMAIL:}
+    password: ${INITIAL_ADMIN_PASSWORD:}
   # Versionen der Rechtstexte, die bei Einwilligungen gespeichert werden.
   legal-text-versions:
     agb: "AGB-Lieferant-v1"
@@ -55,3 +62,19 @@ energieportal:
     mfa-required-for-staff: ${MFA_REQUIRED_FOR_STAFF:true}
     max-failed-logins: 5
     lock-minutes: 15
+management:
+  # Eigener Port, der nur im internen Netz erreichbar ist (nicht über den Reverse-Proxy veröffentlichen).
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: energieportal

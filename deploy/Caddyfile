@@ -1,0 +1,34 @@
+# Reverse-Proxy mit automatischem TLS (Let's Encrypt). Eine Origin für Seite und API: Cookies ohne CORS.
+{
+	email {$ACME_EMAIL}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	# Uploads (unterschriebene Angebote) bis 11 MB, sonst 1 MB.
+	@upload path /api/vertrieb/angebote/*/offline-annahme
+	@sonst not path /api/vertrieb/angebote/*/offline-annahme
+	request_body @upload {
+		max_size 11MB
+	}
+	request_body @sonst {
+		max_size 1MB
+	}
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+	log {
+		output stdout
+		format json
+	}
+}
