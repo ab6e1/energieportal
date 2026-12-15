@@ -18,6 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Legt Demo-Konten, die Pilot-Distribution und klar gekennzeichnete BEISPIEL-Tarife an.
@@ -33,8 +34,11 @@ class DemoDataSeeder implements ApplicationRunner {
     private final DistributionService distributions;
     private final TariffService tariffs;
     private final TransactionTemplate tx;
+    private final de.energieportal.commissions.CommissionService commissions;
 
-    DemoDataSeeder(IdentityService identity, DistributionService distributions, TariffService tariffs, TransactionTemplate tx) {
+    DemoDataSeeder(IdentityService identity, DistributionService distributions, TariffService tariffs, TransactionTemplate tx,
+                   de.energieportal.commissions.CommissionService commissions) {
+        this.commissions = commissions;
         this.identity = identity;
         this.distributions = distributions;
         this.tariffs = tariffs;
@@ -43,8 +47,8 @@ class DemoDataSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (identity.exists("admin@demo.local")) return;
-        tx.executeWithoutResult(s -> seed());
+        if (!identity.exists("admin@demo.local")) tx.executeWithoutResult(s -> seed());
+        tx.executeWithoutResult(s -> seedCommissionRules());
         log.warn("Demo-Daten angelegt. Passwort aller Demo-Konten: {} – NICHT in Produktion verwenden.", DEMO_PASSWORD);
     }
 
@@ -62,6 +66,18 @@ class DemoDataSeeder implements ApplicationRunner {
         seedTariff(pc, Sparte.STROM, "Beispiel Strom 12 (Demo)", "29.90", "12.50", true, admin, admin2);
         seedTariff(pc, Sparte.STROM, "Beispiel Strom 24 (Demo)", "28.40", "14.90", false, admin, admin2);
         seedTariff(pc, Sparte.GAS, "Beispiel Gas 12 (Demo)", "9.80", "13.90", false, admin, admin2);
+    }
+
+    /** Fiktive Demo-Provisionssätze (die echten Sätze stammen aus dem Vertriebspartnervertrag der Distribution). */
+    private void seedCommissionRules() {
+        if (!commissions.rules().isEmpty()) return;
+        UUID admin = identity.findByEmail("admin@demo.local").orElseThrow().id();
+        Distribution pc = distributions.findByName("POWERCOWNT").orElseThrow();
+        LocalDate ab = LocalDate.now().withDayOfYear(1);
+        commissions.addRule(pc.getId(), "STROM", "PRIVAT", new BigDecimal("40.00"), new BigDecimal("5.00"), ab, admin);
+        commissions.addRule(pc.getId(), "GAS", "PRIVAT", new BigDecimal("40.00"), new BigDecimal("2.00"), ab, admin);
+        commissions.addRule(pc.getId(), "STROM", "GEWERBE", new BigDecimal("100.00"), new BigDecimal("3.00"), ab, admin);
+        commissions.addRule(pc.getId(), "GAS", "GEWERBE", new BigDecimal("100.00"), new BigDecimal("1.00"), ab, admin);
     }
 
     private void seedTariff(Distribution d, Sparte sparte, String name, String ap, String gp, boolean einzug,

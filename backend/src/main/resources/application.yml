@@ -11,6 +11,10 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   modulith:
     events:
       jdbc:
@@ -39,6 +43,14 @@ energieportal:
     from: ${MAIL_FROM:Energieportal <no-reply@energieportal.invalid>}
     poll-ms: 5000
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:3000}
+  # Selbst gehosteter Jitsi-Server mit JWT-Authentifizierung (docker-jitsi-meet: ENABLE_AUTH=1, AUTH_TYPE=jwt,
+  # JWT_APP_ID / JWT_APP_SECRET identisch setzen). subject = XMPP-Domain (docker-jitsi-meet: meet.jitsi).
+  jitsi:
+    base-url: ${JITSI_BASE_URL:https://meet.energieportal.invalid}
+    app-id: ${JITSI_APP_ID:energieportal}
+    app-secret: ${JITSI_APP_SECRET:dev-only-jitsi-secret-change-me-in-production!}
+    audience: ${JITSI_AUDIENCE:jitsi}
+    subject: ${JITSI_SUBJECT:meet.jitsi}
   security:
     mfa-required-for-staff: ${MFA_REQUIRED_FOR_STAFF:true}
     max-failed-logins: 5

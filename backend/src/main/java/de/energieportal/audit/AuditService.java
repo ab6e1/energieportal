@@ -1,6 +1,8 @@
 package de.energieportal.audit;
 
+import de.energieportal.business.BusinessEvents;
 import de.energieportal.catalog.TariffReleased;
+import de.energieportal.meetings.MeetingService.MeetingCreated;
 import de.energieportal.declarations.DeclarationEvents.DeclarationProcessed;
 import de.energieportal.declarations.DeclarationEvents.DeclarationReceived;
 import de.energieportal.identity.AuthEvents;
@@ -88,6 +90,21 @@ public class AuditService {
     }
 
     // ---------- Listener ----------
+
+    @EventListener
+    void on(BusinessEvents.InquiryReceived e) { append("extern", "GEWERBE_ANFRAGE", "Anfrage", e.anfrageId().toString(), "firma=" + e.firma(), e.ip()); }
+
+    @EventListener
+    void on(BusinessEvents.OfferSent e) { append(e.akteur().toString(), "ANGEBOT_VERSENDET", "Angebot", e.angebotId().toString(), "nummer=" + e.nummer(), null); }
+
+    @EventListener
+    void on(BusinessEvents.OfferAccepted e) {
+        append(e.ip() == null ? String.valueOf(e.vermittlerUserId()) : "extern", "ANGEBOT_ANGENOMMEN_" + e.weg(), "Angebot",
+                e.angebotId().toString(), "nummer=" + e.nummer() + "; name=" + e.name(), e.ip());
+    }
+
+    @EventListener
+    void on(MeetingCreated e) { append(e.organisator().toString(), "TERMIN_ANGELEGT", "Termin", e.terminId().toString(), "teilnehmer=" + e.teilnehmer(), null); }
 
     @EventListener
     void on(OrderSubmitted e) {

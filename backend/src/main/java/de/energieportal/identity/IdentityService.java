@@ -56,6 +56,10 @@ public class IdentityService implements UserDetailsService {
         return Optional.empty();
     }
 
+    public Optional<CurrentUser> findByEmail(String email) {
+        return email == null ? Optional.empty() : repo.findByEmail(norm(email)).filter(UserAccount::isEnabled).map(a -> new PortalUserDetails(a).user());
+    }
+
     public Optional<CurrentUser> findById(UUID id) { return repo.findById(id).map(a -> new PortalUserDetails(a).user()); }
 
     PortalUserDetails details(UUID id) { return new PortalUserDetails(account(id)); }

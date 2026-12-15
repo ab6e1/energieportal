@@ -7,7 +7,8 @@ import java.util.UUID;
 @Entity
 @Table(name = "dokument", schema = "documents")
 public class Document {
-    public enum Typ { AUFTRAGSBESTAETIGUNG }
+    /** Bezug: auftragId enthält bei Gewerbe-Dokumenten die Angebots-ID. */
+    public enum Typ { AUFTRAGSBESTAETIGUNG, GEWERBE_ANGEBOT, GEWERBE_ANNAHME_UNTERSCHRIEBEN }
 
     @Id private UUID id;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private Typ typ;

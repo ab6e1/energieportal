@@ -75,6 +75,20 @@ public class DocumentService implements AttachmentProvider {
         return new Download(d.getDateiname(), d.getMime(), d.getInhalt());
     }
 
+    /** Ablage eines von einem anderen Modul erzeugten oder hochgeladenen Dokuments; liefert die Dokument-ID. */
+    @Transactional
+    public UUID store(Document.Typ typ, UUID bezugId, UUID kundeUserId, String filename, String mime, byte[] content) {
+        if (content == null || content.length == 0) throw DomainException.invalid("Die Datei ist leer.");
+        return repo.save(new Document(typ, bezugId, kundeUserId, filename, mime, content, sha256(content))).getId();
+    }
+
+    /** Für Module, die die Berechtigung selbst geprüft haben (z. B. Zugriff per Angebots-Link). */
+    @Transactional(readOnly = true)
+    public Download downloadChecked(UUID id) {
+        Document d = repo.findById(id).orElseThrow(() -> DomainException.notFound("Dokument"));
+        return new Download(d.getDateiname(), d.getMime(), d.getInhalt());
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<Attachment> load(UUID documentId) {

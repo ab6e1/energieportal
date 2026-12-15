@@ -58,9 +58,12 @@ class SecurityConfig {
                 .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/me", "/api/auth/csrf",
                         "/api/auth/mfa", "/api/auth/mfa/setup").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/public/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                 .requestMatchers("/actuator/health", "/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/backoffice/**").hasAnyRole("BACKOFFICE", "ADMIN")
+                .requestMatchers("/api/vertrieb/**").hasAnyRole("VERTRIEB", "ADMIN")
+                .requestMatchers("/api/commissions/**").hasAnyRole("VERTRIEB", "ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll());
         return http.build();

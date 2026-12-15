@@ -14,7 +14,7 @@ final class TestDb {
         }
         Thread.sleep(150); // laufende Listener-Transaktionen abschließen lassen
         jdbc.sql("ALTER TABLE audit.audit_entry DISABLE TRIGGER audit_entry_immutable").update();
-        jdbc.sql("TRUNCATE audit.audit_entry, communication.nachricht, documents.dokument, declarations.erklaerung, handover.uebergabe, ordering.consent, ordering.auftrag, catalog.tariff, distribution.distribution, identity.user_account, event_publication").update();
+        jdbc.sql("TRUNCATE audit.audit_entry, commissions.provision, commissions.regel, meetings.teilnehmer, meetings.termin, business.angebot, business.anfrage, communication.nachricht, documents.dokument, declarations.erklaerung, handover.uebergabe, ordering.consent, ordering.auftrag, catalog.tariff, distribution.distribution, identity.user_account, event_publication").update();
         jdbc.sql("ALTER TABLE audit.audit_entry ENABLE TRIGGER audit_entry_immutable").update();
     }
 }
