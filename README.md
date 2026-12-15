@@ -20,7 +20,7 @@ docker compose up -d db                     # oder lokales PostgreSQL 16 mit DB/
 cd backend && mvn spring-boot:run           # http://localhost:8080, legt Demo-Daten an
 cd frontend && npm install && npm run dev   # http://localhost:3000
 ```
-Demo-Konten (Passwort `Demo-Passwort-2026!`): `kunde@`, `backoffice@`, `vertrieb@`, `admin@`, `freigabe@demo.local`.
+Demo-Konten (Passwort `Demo-Zugang-2026!`): `kunde@`, `backoffice@`, `vertrieb@`, `admin@`, `freigabe@demo.local`.
 Demo-Tarife sind **fiktiv**. Produktion: `SEED_DEMO_DATA=false`, `IBAN_KEY` (32 Byte Base64), `COOKIE_SECURE=true`.
 
 ## Tests

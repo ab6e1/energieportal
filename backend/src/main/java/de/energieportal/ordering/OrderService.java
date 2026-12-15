@@ -120,7 +120,7 @@ public class OrderService {
         if (!errors.isEmpty()) throw DomainException.invalid("Der Auftrag ist unvollständig.", errors);
 
         PriceQuote q = PriceQuote.of(t, o.getJahresverbrauchKwh());
-        o.submit(unterschriftName.trim(), ip, idempotencyKey, q.jahreskostenEur(), q.abschlagEurMonat());
+        o.submit(unterschriftName.trim(), ip, idempotencyKey, q.jahreskostenEur(), q.abschlagEurMonat(), newVertragskennung());
 
         Map<String, String> audit = new TreeMap<>();
         for (ConsentTyp typ : ConsentTyp.values()) {
@@ -131,6 +131,37 @@ public class OrderService {
         }
         events.publishEvent(new OrderSubmitted(o.getId(), o.getDistributionId(), o.getKundeUserId(), t.getId(),
                 t.getVersion(), o.getUnterschriftName(), ip, audit));
+        return o;
+    }
+
+    private static final String ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // ohne verwechselbare Zeichen
+    private static final java.security.SecureRandom RNG = new java.security.SecureRandom();
+
+    /** Kundenseitige Vertragskennung, z. B. EP-7KQ2M9XA (32^8 ≈ 1,1 · 10^12 Kombinationen, nicht erratbar). */
+    private String newVertragskennung() {
+        for (int attempt = 0; attempt < 5; attempt++) {
+            StringBuilder sb = new StringBuilder("EP-");
+            for (int i = 0; i < 8; i++) sb.append(ALPHABET.charAt(RNG.nextInt(ALPHABET.length())));
+            if (!orders.existsByVertragskennung(sb.toString())) return sb.toString();
+        }
+        throw new IllegalStateException("Keine eindeutige Vertragskennung erzeugbar.");
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Order> findByVertragskennung(String kennung) {
+        if (kennung == null) return Optional.empty();
+        return orders.findByVertragskennung(kennung.trim().toUpperCase(Locale.ROOT));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Order> findByKunde(UUID kundeUserId) { return orders.findByKundeUserIdOrderByCreatedAtDesc(kundeUserId); }
+
+    /** Übernimmt einen bearbeiteten Widerruf bzw. eine bearbeitete Kündigung in den Auftragsstatus. */
+    @Transactional
+    public Order close(UUID orderId, OrderStatus to, UUID akteur, String bemerkung) {
+        Order o = get(orderId);
+        try { o.close(to); } catch (IllegalStateException | IllegalArgumentException ex) { throw DomainException.conflict(ex.getMessage()); }
+        events.publishEvent(new OrderStatusChanged(o.getId(), o.getStatus(), akteur, bemerkung));
         return o;
     }
 

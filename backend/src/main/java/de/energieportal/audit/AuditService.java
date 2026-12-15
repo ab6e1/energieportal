@@ -1,6 +1,9 @@
 package de.energieportal.audit;
 
 import de.energieportal.catalog.TariffReleased;
+import de.energieportal.declarations.DeclarationEvents.DeclarationProcessed;
+import de.energieportal.declarations.DeclarationEvents.DeclarationReceived;
+import de.energieportal.identity.AuthEvents;
 import de.energieportal.handover.HandoverEvents.CopyHelpViewed;
 import de.energieportal.handover.HandoverEvents.HandoverCompleted;
 import de.energieportal.ordering.Events.OrderStatusChanged;
@@ -114,5 +117,43 @@ public class AuditService {
     void on(HandoverCompleted e) {
         append(e.akteur().toString(), "UEBERGABE_ERLEDIGT", "Auftrag", e.auftragId().toString(),
                 "portalNr=" + e.portalAuftragsnummer(), null);
+    }
+
+    @EventListener
+    void on(DeclarationReceived e) {
+        append("extern", "ERKLAERUNG_EINGEGANGEN_" + e.typ(), "Erklaerung", e.id().toString(),
+                "auftrag=" + e.auftragId() + "; inhalt=" + e.inhalt().replace("\n", " / "), e.ip());
+    }
+
+    @EventListener
+    void on(DeclarationProcessed e) {
+        append(String.valueOf(e.akteur()), "ERKLAERUNG_" + e.status() + "_" + e.typ(), "Erklaerung", e.id().toString(), e.bemerkung(), null);
+    }
+
+    // Sicherheitsereignisse laufen außerhalb fachlicher Transaktionen; daher eigene Transaktion.
+    @EventListener
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    void on(AuthEvents.LoginSucceeded e) {
+        append(e.userId().toString(), e.mfa() ? "ANMELDUNG_MFA" : "ANMELDUNG", "Benutzer", e.userId().toString(), null, e.ip());
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    void on(AuthEvents.LoginFailed e) {
+        append(null, e.locked() ? "ANMELDUNG_FEHLGESCHLAGEN_GESPERRT" : "ANMELDUNG_FEHLGESCHLAGEN", "Benutzer", e.email(), null, e.ip());
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    void on(AuthEvents.MfaEnrolled e) { append(e.userId().toString(), "MFA_EINGERICHTET", "Benutzer", e.userId().toString(), null, null); }
+
+    @EventListener
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    void on(AuthEvents.PasswordChanged e) { append(e.userId().toString(), "PASSWORT_GEAENDERT", "Benutzer", e.userId().toString(), null, null); }
+
+    @EventListener
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    void on(AuthEvents.AccountChanged e) {
+        append(String.valueOf(e.akteur()), "KONTO_" + e.aenderung(), "Benutzer", e.userId().toString(), "rollen=" + e.roles(), null);
     }
 }

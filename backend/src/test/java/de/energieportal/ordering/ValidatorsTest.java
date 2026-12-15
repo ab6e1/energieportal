@@ -28,7 +28,7 @@ class ValidatorsTest {
 
     @Test
     void ibanVerschluesselungRoundtrip() {
-        var c = new IbanCryptoConverter("ZGV2LW9ubHkta2V5LWRvLW5vdC11c2UtaW4tcHJvZCE=");
+        var c = new IbanCryptoConverter(new de.energieportal.shared.FieldEncryptor("ZGV2LW9ubHkta2V5LWRvLW5vdC11c2UtaW4tcHJvZCE="));
         String enc = c.convertToDatabaseColumn("DE89370400440532013000");
         assertThat(enc).startsWith("v1:").doesNotContain("DE89");
         assertThat(c.convertToEntityAttribute(enc)).isEqualTo("DE89370400440532013000");

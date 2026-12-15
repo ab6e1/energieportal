@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const SHOTS = process.argv[3] ?? "/tmp/shots";
-const PW = "Demo-Passwort-2026!";
+const PW = "Demo-Zugang-2026!";
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "de-DE" });
 const page = await ctx.newPage();

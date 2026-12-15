@@ -42,11 +42,9 @@ class OrderFlowIntegrationTest {
     Tariff tarif;
 
     @BeforeEach
-    void setUp() {
-        jdbc.sql("ALTER TABLE audit.audit_entry DISABLE TRIGGER audit_entry_immutable").update();
-        jdbc.sql("TRUNCATE audit.audit_entry, handover.uebergabe, ordering.consent, ordering.auftrag, catalog.tariff, distribution.distribution, identity.user_account, event_publication").update();
-        jdbc.sql("ALTER TABLE audit.audit_entry ENABLE TRIGGER audit_entry_immutable").update();
-        String pw = "Test-Passwort-123";
+    void setUp() throws Exception {
+        TestDb.reset(jdbc);
+        String pw = "Test-Zugang-4711";
         admin1 = identity.register("a1@test", pw, "A", "Eins", Set.of(Role.ADMIN));
         admin2 = identity.register("a2@test", pw, "A", "Zwei", Set.of(Role.ADMIN));
         kunde = identity.register("k@test", pw, "Erika", "Musterfrau", Set.of(Role.PRIVATKUNDE));
@@ -114,7 +112,7 @@ class OrderFlowIntegrationTest {
     void fremderKundeSiehtAuftragNicht() {
         tariffs.release(tarif.getId(), admin2.id());
         Order o = orders.createDraft(kunde, data(Wechselart.SCHNELLSTMOEGLICH));
-        CurrentUser other = identity.register("x@test", "Test-Passwort-123", "X", "Y", Set.of(Role.PRIVATKUNDE));
+        CurrentUser other = identity.register("x@test", "Test-Zugang-4711", "X", "Y", Set.of(Role.PRIVATKUNDE));
         assertThatThrownBy(() -> orders.ownOrder(other, o.getId())).isInstanceOf(DomainException.class);
     }
 

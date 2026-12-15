@@ -21,6 +21,7 @@ class ApiExceptionHandler {
             case INVALID -> HttpStatus.UNPROCESSABLE_CONTENT;
             case CONFLICT -> HttpStatus.CONFLICT;
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case TOO_MANY_REQUESTS -> HttpStatus.TOO_MANY_REQUESTS;
         };
         return ResponseEntity.status(status).body(new ApiError(e.getMessage(), e.errors()));
     }

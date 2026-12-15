@@ -5,7 +5,7 @@ public final class Enums {
     private Enums() {}
 
     /** Zustandsautomat: ENTWURF ("parken") → EINGEREICHT ("erfassen") → UEBERGEBEN → ANGENOMMEN/ABGELEHNT. */
-    public enum OrderStatus { ENTWURF, EINGEREICHT, UEBERGEBEN, ANGENOMMEN, ABGELEHNT, WIDERRUFEN }
+    public enum OrderStatus { ENTWURF, EINGEREICHT, UEBERGEBEN, ANGENOMMEN, ABGELEHNT, WIDERRUFEN, GEKUENDIGT }
 
     public enum Zahlungsart { LASTSCHRIFT, UEBERWEISUNG }
 

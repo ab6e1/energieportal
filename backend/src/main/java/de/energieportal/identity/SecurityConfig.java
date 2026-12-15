@@ -49,10 +49,15 @@ class SecurityConfig {
             .httpBasic(b -> b.disable())
             .logout(l -> l.logoutUrl("/api/auth/logout")
                     .logoutSuccessHandler((req, res, auth) -> res.setStatus(204)))
-            .headers(h -> h.contentSecurityPolicy(c -> c.policyDirectives("default-src 'none'; frame-ancestors 'none'")))
+            .headers(h -> h
+                .contentSecurityPolicy(c -> c.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
+                .httpStrictTransportSecurity(t -> t.includeSubDomains(true).maxAgeInSeconds(31536000))
+                .referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
             .authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.GET, "/api/tariffs/**").permitAll()
-                .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/me", "/api/auth/csrf").permitAll()
+                .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/me", "/api/auth/csrf",
+                        "/api/auth/mfa", "/api/auth/mfa/setup").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/public/**").permitAll()
                 .requestMatchers("/actuator/health", "/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/backoffice/**").hasAnyRole("BACKOFFICE", "ADMIN")

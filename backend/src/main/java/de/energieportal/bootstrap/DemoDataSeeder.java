@@ -27,7 +27,7 @@ import java.util.Set;
 @ConditionalOnProperty(name = "energieportal.seed-demo-data", havingValue = "true")
 class DemoDataSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
-    static final String DEMO_PASSWORD = "Demo-Passwort-2026!";
+    static final String DEMO_PASSWORD = "Demo-Zugang-2026!";
 
     private final IdentityService identity;
     private final DistributionService distributions;

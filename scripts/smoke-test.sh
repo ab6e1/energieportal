@@ -2,7 +2,7 @@
 # Durchstich über die REST-API: Tarifsuche → Auftrag → Einreichen → Übergabe → Annahme → Audit-Prüfung.
 set -euo pipefail
 B=${API:-http://localhost:8080/api}
-PW=${DEMO_PW:-Demo-Passwort-2026!}
+PW=${DEMO_PW:-Demo-Zugang-2026!}
 CJ=$(mktemp)
 c(){ curl -s -b "$CJ" -c "$CJ" -H "X-XSRF-TOKEN: $(grep XSRF "$CJ" 2>/dev/null | awk '{print $7}')" -H 'Content-Type: application/json' "$@"; }
 login(){ : > "$CJ"; c "$B/auth/csrf" >/dev/null; c -X POST "$B/auth/login" -d "{\"email\":\"$1\",\"password\":\"$PW\"}" >/dev/null; }

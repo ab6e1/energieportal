@@ -25,6 +25,7 @@ server:
         http-only: true
         same-site: lax
         secure: ${COOKIE_SECURE:false}
+      timeout: 30m
 energieportal:
   seed-demo-data: ${SEED_DEMO_DATA:true}
   # Versionen der Rechtstexte, die bei Einwilligungen gespeichert werden.
@@ -34,3 +35,11 @@ energieportal:
     widerrufsbelehrung: "WB-v1"
   # 32-Byte-Schlüssel (Base64) für die Verschlüsselung der IBAN. In Produktion zwingend per Umgebungsvariable setzen!
   iban-key: ${IBAN_KEY:ZGV2LW9ubHkta2V5LWRvLW5vdC11c2UtaW4tcHJvZCE=}
+  mail:
+    from: ${MAIL_FROM:Energieportal <no-reply@energieportal.invalid>}
+    poll-ms: 5000
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:3000}
+  security:
+    mfa-required-for-staff: ${MFA_REQUIRED_FOR_STAFF:true}
+    max-failed-logins: 5
+    lock-minutes: 15

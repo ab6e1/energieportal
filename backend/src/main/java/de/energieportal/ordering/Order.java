@@ -55,6 +55,8 @@ public class Order {
     @Column(name = "created_at", nullable = false) private Instant createdAt;
     @Column(name = "updated_at", nullable = false) private Instant updatedAt;
     @Column(name = "eingereicht_am") private Instant eingereichtAm;
+    @Column(name = "vertragskennung") private String vertragskennung;
+    @Column(name = "entschieden_am") private Instant entschiedenAm;
 
     protected Order() {}
 
@@ -91,8 +93,10 @@ public class Order {
         updatedAt = Instant.now();
     }
 
-    void submit(String unterschriftName, String ip, String idempotencyKey, BigDecimal jahreskosten, BigDecimal abschlag) {
+    void submit(String unterschriftName, String ip, String idempotencyKey, BigDecimal jahreskosten, BigDecimal abschlag,
+                String vertragskennung) {
         requireStatus(OrderStatus.ENTWURF);
+        this.vertragskennung = vertragskennung;
         this.status = OrderStatus.EINGEREICHT;
         this.signaturweg = Signaturweg.ONLINE_CHECKOUT;
         this.unterschriftName = unterschriftName;
@@ -117,7 +121,34 @@ public class Order {
             throw new IllegalArgumentException("Nur ANGENOMMEN oder ABGELEHNT erlaubt.");
         requireStatus(OrderStatus.UEBERGEBEN);
         this.status = decision;
+        this.entschiedenAm = Instant.now();
         this.updatedAt = Instant.now();
+    }
+
+    /** Widerruf oder Kündigung nach Bearbeitung durch das Back-Office übernehmen. */
+    void close(OrderStatus to) {
+        if (to != OrderStatus.WIDERRUFEN && to != OrderStatus.GEKUENDIGT) throw new IllegalArgumentException("Ungültiger Zielstatus.");
+        if (status != OrderStatus.EINGEREICHT && status != OrderStatus.UEBERGEBEN && status != OrderStatus.ANGENOMMEN)
+            throw new IllegalStateException("Auftrag im Status " + status + " kann nicht beendet werden.");
+        if (to == OrderStatus.GEKUENDIGT && status != OrderStatus.ANGENOMMEN)
+            throw new IllegalStateException("Kündigen lässt sich nur ein angenommener Vertrag; vorher gilt der Widerruf.");
+        this.status = to;
+        this.updatedAt = Instant.now();
+    }
+
+    /**
+     * Ende der Widerrufsfrist (14 Tage, § 355 Abs. 2 BGB). Fristbeginn ist der Vertragsschluss; solange die
+     * Annahme des Lieferanten aussteht, rechnen wir verbraucherfreundlich ab Annahme bzw. lassen den Widerruf offen.
+     */
+    public Instant widerrufBis() {
+        if (status == OrderStatus.ENTWURF || eingereichtAm == null) return null;
+        Instant start = entschiedenAm != null ? entschiedenAm : Instant.now();
+        return start.plus(java.time.Duration.ofDays(14)).truncatedTo(java.time.temporal.ChronoUnit.DAYS).plus(java.time.Duration.ofDays(1)).minusSeconds(1);
+    }
+
+    public boolean isRevocable() {
+        boolean st = status == OrderStatus.EINGEREICHT || status == OrderStatus.UEBERGEBEN || status == OrderStatus.ANGENOMMEN;
+        return st && widerrufBis() != null && Instant.now().isBefore(widerrufBis());
     }
 
     private void requireStatus(OrderStatus s) {
@@ -175,4 +206,6 @@ public class Order {
     public String getPortalAuftragsnummer() { return portalAuftragsnummer; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getEingereichtAm() { return eingereichtAm; }
+    public String getVertragskennung() { return vertragskennung; }
+    public Instant getEntschiedenAm() { return entschiedenAm; }
 }

@@ -5,3 +5,5 @@ spring:
     clean-disabled: false
 energieportal:
   seed-demo-data: false
+  scheduling:
+    enabled: false

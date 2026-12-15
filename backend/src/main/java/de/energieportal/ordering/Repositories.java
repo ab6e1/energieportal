@@ -10,6 +10,8 @@ interface OrderRepository extends JpaRepository<Order, UUID> {
     List<Order> findByKundeUserIdOrderByCreatedAtDesc(UUID kunde);
     List<Order> findByStatusInOrderByUpdatedAtDesc(List<OrderStatus> status);
     Optional<Order> findByIdempotencyKey(String key);
+    Optional<Order> findByVertragskennung(String kennung);
+    boolean existsByVertragskennung(String kennung);
 }
 
 interface ConsentRepository extends JpaRepository<Consent, UUID> {
