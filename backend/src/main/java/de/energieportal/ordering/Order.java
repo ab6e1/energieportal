@@ -57,6 +57,7 @@ public class Order {
     @Column(name = "eingereicht_am") private Instant eingereichtAm;
     @Column(name = "vertragskennung") private String vertragskennung;
     @Column(name = "entschieden_am") private Instant entschiedenAm;
+    @Column(name = "unterschrift_dokument_id") private UUID unterschriftDokumentId;
 
     protected Order() {}
 
@@ -103,6 +104,23 @@ public class Order {
         this.unterschriftAm = Instant.now();
         this.eingereichtAm = this.unterschriftAm;
         this.eingereichtIp = ip;
+        this.idempotencyKey = idempotencyKey;
+        this.jahreskostenEur = jahreskosten;
+        this.abschlagEur = abschlag;
+        this.updatedAt = Instant.now();
+    }
+
+    /** Offline-Abschluss: vom Kunden auf Papier unterschrieben, vom Vertrieb mit Scan erfasst (Textform/Schriftform). */
+    void submitOffline(String unterschriftName, Instant unterschriebenAm, UUID dokumentId, BigDecimal jahreskosten,
+                       BigDecimal abschlag, String vertragskennung, String idempotencyKey) {
+        requireStatus(OrderStatus.ENTWURF);
+        this.vertragskennung = vertragskennung;
+        this.status = OrderStatus.EINGEREICHT;
+        this.signaturweg = Signaturweg.OFFLINE;
+        this.unterschriftName = unterschriftName;
+        this.unterschriftAm = unterschriebenAm;
+        this.eingereichtAm = Instant.now();
+        this.unterschriftDokumentId = dokumentId;
         this.idempotencyKey = idempotencyKey;
         this.jahreskostenEur = jahreskosten;
         this.abschlagEur = abschlag;
@@ -208,4 +226,6 @@ public class Order {
     public Instant getEingereichtAm() { return eingereichtAm; }
     public String getVertragskennung() { return vertragskennung; }
     public Instant getEntschiedenAm() { return entschiedenAm; }
+    public UUID getUnterschriftDokumentId() { return unterschriftDokumentId; }
+    public boolean isErfasstDurchVertrieb() { return !erfasstVonUserId.equals(kundeUserId); }
 }

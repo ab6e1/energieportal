@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a className="btn secondary small" href="/kuendigen">Verträge hier kündigen</a>
               <a className="btn secondary small" href="/widerrufen">Vertrag widerrufen</a>
             </div>
-            <a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Barrierefreiheit</a>
+            <a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/barrierefreiheit">Barrierefreiheit</a>
             <span>Vermittlung von Energielieferverträgen. Vertragspartner ist der jeweils genannte Lieferant.</span>
           </footer>
         </SessionProvider>

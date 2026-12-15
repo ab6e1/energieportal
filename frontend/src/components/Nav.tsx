@@ -18,6 +18,7 @@ export function Nav() {
         {!user?.staff && link("/tarife", "Tarife")}
         {!user?.staff && link("/gewerbe", "Gewerbe")}
         {has("VERTRIEB", "ADMIN") && link("/vertrieb", "Anfragen")}
+        {has("VERTRIEB", "ADMIN") && link("/vertrieb/auftraege", "Aufträge")}
         {user?.staff && link("/termine", "Termine")}
         {has("VERTRIEB", "ADMIN") && link("/provisionen", "Provisionen")}
         {user && !user.staff && link("/konto", "Mein Konto")}

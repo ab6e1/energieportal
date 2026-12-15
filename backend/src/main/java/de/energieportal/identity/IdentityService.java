@@ -69,7 +69,10 @@ public class IdentityService implements UserDetailsService {
     @Transactional
     public CurrentUser register(String email, String rawPassword, String vorname, String nachname, Set<Role> roles) {
         String normalized = norm(email);
-        if (repo.existsByEmail(normalized)) throw new IllegalArgumentException("E-Mail-Adresse ist bereits registriert.");
+        Optional<UserAccount> existing = repo.findByEmail(normalized);
+        if (existing.isPresent() && !existing.get().isAktiviert())
+            throw new IllegalArgumentException("Für diese E-Mail-Adresse wurde bei einem Auftrag bereits ein Konto angelegt. Bitte über „Passwort vergessen“ ein Passwort festlegen.");
+        if (existing.isPresent()) throw new IllegalArgumentException("E-Mail-Adresse ist bereits registriert.");
         checkPassword(rawPassword, normalized);
         UserAccount a = repo.save(new UserAccount(normalized, encoder.encode(rawPassword), vorname.trim(), nachname.trim(), roles));
         return new PortalUserDetails(a).user();

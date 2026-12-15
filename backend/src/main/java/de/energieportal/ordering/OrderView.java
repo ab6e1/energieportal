@@ -18,7 +18,8 @@ public record OrderView(
         Wechselart wechselart, LocalDate wunschtermin, String zaehlernummer, String maloId, String meloId,
         String messstellenbetreiber, String vorversorger, String vorversorgerKundennr, LocalDate altvertragGekuendigtZum,
         boolean rechnungPerPost, String unterschriftName, Instant eingereichtAm, String portalAuftragsnummer,
-        Instant createdAt, String vertragskennung, Instant entschiedenAm, Instant widerrufBis, boolean widerrufbar) {
+        Instant createdAt, String vertragskennung, Instant entschiedenAm, Instant widerrufBis, boolean widerrufbar,
+        Signaturweg signaturweg, boolean erfasstDurchVertrieb, UUID unterschriftDokumentId) {
 
     public static OrderView of(Order o) {
         return new OrderView(o.getId(), o.getStatus(), o.getTariffId(), o.getTariffVersion(), o.getSparte(),
@@ -30,6 +31,7 @@ public record OrderView(
                 o.getMaloId(), o.getMeloId(), o.getMessstellenbetreiber(), o.getVorversorger(),
                 o.getVorversorgerKundennr(), o.getAltvertragGekuendigtZum(), o.isRechnungPerPost(),
                 o.getUnterschriftName(), o.getEingereichtAm(), o.getPortalAuftragsnummer(), o.getCreatedAt(),
-                o.getVertragskennung(), o.getEntschiedenAm(), o.widerrufBis(), o.isRevocable());
+                o.getVertragskennung(), o.getEntschiedenAm(), o.widerrufBis(), o.isRevocable(),
+                o.getSignaturweg(), o.isErfasstDurchVertrieb(), o.getUnterschriftDokumentId());
     }
 }

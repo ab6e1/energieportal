@@ -75,6 +75,14 @@ public class DocumentService implements AttachmentProvider {
         return new Download(d.getDateiname(), d.getMime(), d.getInhalt());
     }
 
+    /** Vorausgefülltes Auftragsformular zum Unterschreiben (Vertrieb, Offline-Abschluss). */
+    @Transactional(readOnly = true)
+    public Download orderForm(UUID orderId, String vermittler) {
+        Order o = orders.get(orderId);
+        byte[] pdf = OrderFormPdf.render(o, tariffs.view(o.getTariffId(), o.getJahresverbrauchKwh()), vermittler, baseUrl + "/widerrufen");
+        return new Download("Auftragsformular-" + o.getNachname() + ".pdf", "application/pdf", pdf);
+    }
+
     /** Ablage eines von einem anderen Modul erzeugten oder hochgeladenen Dokuments; liefert die Dokument-ID. */
     @Transactional
     public UUID store(Document.Typ typ, UUID bezugId, UUID kundeUserId, String filename, String mime, byte[] content) {

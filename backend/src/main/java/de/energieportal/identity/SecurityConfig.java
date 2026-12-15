@@ -56,7 +56,7 @@ class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.GET, "/api/tariffs/**").permitAll()
                 .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/me", "/api/auth/csrf",
-                        "/api/auth/mfa", "/api/auth/mfa/setup").permitAll()
+                        "/api/auth/mfa", "/api/auth/mfa/setup", "/api/auth/password-reset", "/api/auth/password-reset/request").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/public/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                 // Actuator läuft auf dem internen Management-Port (management.server.port), siehe deploy/.

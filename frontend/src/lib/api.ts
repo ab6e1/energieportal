@@ -36,7 +36,9 @@ export interface OrderView extends Omit<OrderData, "iban"> {
   abschlagEur: number | null; ibanMaskiert: string | null; unterschriftName: string | null; eingereichtAm: string | null;
   portalAuftragsnummer: string | null; createdAt: string;
   vertragskennung: string | null; entschiedenAm: string | null; widerrufBis: string | null; widerrufbar: boolean;
+  signaturweg: "ONLINE" | "OFFLINE" | null; erfasstDurchVertrieb: boolean; unterschriftDokumentId: string | null;
 }
+export interface AssistedDetail { auftrag: OrderView; fehlendeAngaben: string[] }
 
 export interface Receipt { id: string; typ: "WIDERRUF" | "KUENDIGUNG" | "LOESCHUNG"; eingangAm: string; inhalt: string }
 export interface Declaration {
