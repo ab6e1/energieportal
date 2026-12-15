@@ -9,16 +9,19 @@ export function Nav() {
   const router = useRouter();
   const has = (...r: string[]) => !!user && user.roles.some((x) => r.includes(x));
   const link = (href: string, label: string) => (
-    <Link href={href} className={path === href || path.startsWith(href + "/") ? "active" : ""}>{label}</Link>
+    <Link href={href} className={path === href ? "active" : ""}>{label}</Link>
   );
   return (
     <nav className="nav" aria-label="Hauptnavigation">
       <div className="nav-inner">
         <Link href="/" className="brand"><span className="brand-mark" aria-hidden />Energieportal</Link>
-        {link("/tarife", "Tarife")}
-        {user && link("/konto", "Meine Aufträge")}
-        {has("BACKOFFICE", "ADMIN") && link("/backoffice", "Back-Office")}
-        {has("ADMIN") && link("/admin/tarife", "Tarifpflege")}
+        {!user?.staff && link("/tarife", "Tarife")}
+        {user && !user.staff && link("/konto", "Mein Konto")}
+        {has("BACKOFFICE", "ADMIN") && link("/backoffice", "Übergaben")}
+        {has("BACKOFFICE", "ADMIN") && link("/backoffice/erklaerungen", "Erklärungen")}
+        {has("BACKOFFICE", "ADMIN") && link("/backoffice/nachrichten", "Nachrichten")}
+        {has("ADMIN") && link("/admin/tarife", "Tarife pflegen")}
+        {has("ADMIN") && link("/admin/benutzer", "Benutzer")}
         {user === null && link("/anmelden", "Anmelden")}
         {user && (
           <button className="btn plain small" onClick={async () => { await logout(); router.push("/"); }}>

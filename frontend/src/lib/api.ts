@@ -16,7 +16,7 @@ export interface TariffView {
 
 export type Zahlungsart = "LASTSCHRIFT" | "UEBERWEISUNG";
 export type Wechselart = "LIEFERANTENWECHSEL" | "SCHNELLSTMOEGLICH" | "EINZUG";
-export type OrderStatus = "ENTWURF" | "EINGEREICHT" | "UEBERGEBEN" | "ANGENOMMEN" | "ABGELEHNT" | "WIDERRUFEN";
+export type OrderStatus = "ENTWURF" | "EINGEREICHT" | "UEBERGEBEN" | "ANGENOMMEN" | "ABGELEHNT" | "WIDERRUFEN" | "GEKUENDIGT";
 export type ConsentTyp = "AGB" | "DATENSCHUTZ" | "WIDERRUFSBELEHRUNG" | "VORZEITIGE_BELIEFERUNG" | "KUENDIGUNGSVOLLMACHT"
   | "SEPA_MANDAT" | "RECHNUNG_POST" | "WERBUNG_EMAIL" | "WERBUNG_TELEFON";
 
@@ -35,7 +35,19 @@ export interface OrderView extends Omit<OrderData, "iban"> {
   id: string; status: OrderStatus; tariffVersion: number; sparte: Sparte; jahreskostenEur: number | null;
   abschlagEur: number | null; ibanMaskiert: string | null; unterschriftName: string | null; eingereichtAm: string | null;
   portalAuftragsnummer: string | null; createdAt: string;
+  vertragskennung: string | null; entschiedenAm: string | null; widerrufBis: string | null; widerrufbar: boolean;
 }
+
+export interface Receipt { id: string; typ: "WIDERRUF" | "KUENDIGUNG" | "LOESCHUNG"; eingangAm: string; inhalt: string }
+export interface Declaration {
+  id: string; typ: "WIDERRUF" | "KUENDIGUNG" | "LOESCHUNG"; eingangAm: string; name: string; vertragskennung: string | null;
+  email: string; anschrift: string | null; kuendigungsart: "ORDENTLICH" | "AUSSERORDENTLICH" | null; kuendigungZum: string | null;
+  grund: string | null; auftragId: string | null; fristgerecht: boolean | null; status: "EINGEGANGEN" | "WEITERGELEITET" | "ERLEDIGT";
+  weitergeleitetAm: string | null; erledigtAm: string | null; bemerkung: string | null;
+}
+export interface DocumentRow { id: string; typ: string; auftragId: string; dateiname: string; groesse: number; sha256: string; createdAt: string }
+export interface UserRow { id: string; email: string; vorname: string; nachname: string; roles: Role[]; enabled: boolean; mfaEnabled: boolean; lockedUntil: string | null; createdAt: string }
+export interface LoginResult { status: "OK" | "MFA_REQUIRED" | "MFA_SETUP_REQUIRED"; user: CurrentUser | null }
 
 export interface OrderSummary { auftrag: OrderView; tarif: TariffView; fehlendeAngaben: string[]; textVersionen: Record<ConsentTyp, string> }
 
@@ -86,5 +98,5 @@ export const dateTime = (iso?: string | null) => (iso ? new Date(iso).toLocaleSt
 
 export const statusLabel: Record<OrderStatus, string> = {
   ENTWURF: "Entwurf", EINGEREICHT: "Eingereicht", UEBERGEBEN: "An Lieferanten übergeben",
-  ANGENOMMEN: "Angenommen", ABGELEHNT: "Abgelehnt", WIDERRUFEN: "Widerrufen",
+  ANGENOMMEN: "Angenommen", ABGELEHNT: "Abgelehnt", WIDERRUFEN: "Widerrufen", GEKUENDIGT: "Gekündigt",
 };

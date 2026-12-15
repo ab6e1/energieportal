@@ -17,6 +17,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Nav />
           <main id="inhalt">{children}</main>
           <footer>
+            <div className="row" style={{ marginBottom: 16 }}>
+              <a className="btn secondary small" href="/kuendigen">Verträge hier kündigen</a>
+              <a className="btn secondary small" href="/widerrufen">Vertrag widerrufen</a>
+            </div>
             <a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Barrierefreiheit</a>
             <span>Vermittlung von Energielieferverträgen. Vertragspartner ist der jeweils genannte Lieferant.</span>
           </footer>
