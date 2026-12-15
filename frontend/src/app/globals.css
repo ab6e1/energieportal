@@ -98,3 +98,13 @@ footer .btn { color: var(--accent); margin-right: 0; }
 .qr { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; }
 .code-input { font-size: 28px; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; max-width: 240px; }
 .nav-inner > a, .nav-inner > button { white-space: nowrap; } .nav-inner { overflow-x: auto; scrollbar-width: none; }
+
+/* Statusverlauf (Kundenkonto) */
+.timeline { list-style: none; padding: 0; margin: 12px 0 0; display: flex; gap: 0; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+.timeline li { position: relative; padding: 0 16px 0 18px; }
+.timeline li::before { content: ""; position: absolute; left: 0; top: 4px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 25%, transparent); }
+.timeline li.done::before { background: var(--ok); border-color: var(--ok); }
+.timeline li.end::before { background: var(--err); border-color: var(--err); }
+.timeline li[aria-current="step"] { color: var(--text); font-weight: 600; }
+.legal h2 { margin-top: 32px; }
+.legal .ph { background: color-mix(in srgb, var(--warn) 18%, transparent); padding: 0 4px; border-radius: 4px; }

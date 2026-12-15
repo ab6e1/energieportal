@@ -48,6 +48,7 @@ function Login() {
             <Field label="E-Mail" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
             <Field label="Passwort" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             <button className="btn">Anmelden</button>
+            <p className="small muted"><Link href="/passwort-vergessen">Passwort vergessen?</Link></p>
             <p className="small muted">Noch kein Konto? <Link href={`/registrieren?next=${encodeURIComponent(next)}`}>Jetzt registrieren</Link></p>
           </form>
         )}

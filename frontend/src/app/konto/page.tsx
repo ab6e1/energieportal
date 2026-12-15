@@ -57,7 +57,7 @@ function Konto() {
       {orders && orders.length > 0 && (
         <div className="group">
           {orders.map((o) => (
-            <div key={o.id} className="item" style={{ alignItems: "center" }}>
+            <div key={o.id} className="item" style={{ alignItems: "center", flexWrap: "wrap" }}>
               <span>
                 <strong style={{ color: "var(--text)" }}>{o.sparte === "STROM" ? "Strom" : "Gas"}</strong> · {o.plz} {o.ort}
                 {o.vertragskennung && <> · <code>{o.vertragskennung}</code></>}
@@ -70,6 +70,7 @@ function Konto() {
                 {o.widerrufbar && o.vertragskennung && <Link className="small" href={`/widerrufen?kennung=${o.vertragskennung}`}>Widerrufen{o.entschiedenAm ? ` (bis ${date(o.widerrufBis)})` : ""}</Link>}
                 {o.status === "ANGENOMMEN" && o.vertragskennung && <> · <Link className="small" href={`/kuendigen?kennung=${o.vertragskennung}`}>Kündigen</Link></>}
               </span>
+              {o.status !== "ENTWURF" && <Timeline o={o} />}
             </div>
           ))}
         </div>
@@ -130,5 +131,26 @@ function Konto() {
         </div>
       </div>
     </>
+  );
+}
+
+/** Statusverlauf eines Auftrags: eingereicht → beim Lieferanten → Entscheidung (Annahme/Ablehnung/Widerruf/Kündigung). */
+function Timeline({ o }: { o: OrderView }) {
+  const order: OrderView["status"][] = ["EINGEREICHT", "UEBERGEBEN", "ANGENOMMEN"];
+  const end = ["ABGELEHNT", "WIDERRUFEN", "GEKUENDIGT"].includes(o.status);
+  const reached = end ? 2 : order.indexOf(o.status);
+  const steps = [
+    { label: o.signaturweg === "OFFLINE" ? "Auftrag unterschrieben (Papier)" : "Auftrag eingereicht", when: dateTime(o.eingereichtAm) },
+    { label: "An Lieferanten übergeben", when: null },
+    { label: end ? statusLabel[o.status] : "Vom Lieferanten angenommen", when: o.entschiedenAm ? dateTime(o.entschiedenAm) : null },
+  ];
+  return (
+    <ol className="timeline" aria-label="Statusverlauf" style={{ flexBasis: "100%" }}>
+      {steps.map((s, i) => (
+        <li key={s.label} className={i <= reached ? (end && i === 2 ? "end" : "done") : ""} aria-current={i === reached ? "step" : undefined}>
+          <span>{s.label}</span>{i <= reached && s.when && <span className="small"> · {s.when}</span>}
+        </li>
+      ))}
+    </ol>
   );
 }
