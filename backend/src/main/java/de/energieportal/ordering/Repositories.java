@@ -12,6 +12,7 @@ interface OrderRepository extends JpaRepository<Order, UUID> {
     Optional<Order> findByIdempotencyKey(String key);
     Optional<Order> findByVertragskennung(String kennung);
     boolean existsByVertragskennung(String kennung);
+    List<Order> findByErfasstVonUserIdAndKundeUserIdNotOrderByCreatedAtDesc(UUID erfasstVon, UUID notKunde);
 }
 
 interface ConsentRepository extends JpaRepository<Consent, UUID> {

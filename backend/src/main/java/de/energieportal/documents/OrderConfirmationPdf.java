@@ -28,10 +28,10 @@ final class OrderConfirmationPdf {
     private static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss 'Uhr'").withZone(ZONE);
     private static final DateTimeFormatter D = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-    private static final Font H1 = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16);
-    private static final Font H2 = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11);
-    private static final Font N = FontFactory.getFont(FontFactory.HELVETICA, 9);
-    private static final Font S = FontFactory.getFont(FontFactory.HELVETICA, 7.5f, Font.NORMAL, new Color(90, 90, 90));
+    static final Font H1 = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16);
+    static final Font H2 = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11);
+    static final Font N = FontFactory.getFont(FontFactory.HELVETICA, 9);
+    static final Font S = FontFactory.getFont(FontFactory.HELVETICA, 7.5f, Font.NORMAL, new Color(90, 90, 90));
     private static final Color LINE = new Color(210, 210, 215);
 
     private OrderConfirmationPdf() {}
@@ -78,7 +78,8 @@ final class OrderConfirmationPdf {
                         ? "SEPA-Lastschrift, IBAN " + Validators.maskIban(o.getIban()) : "Überweisung"},
                 {"Zählernummer / MaLo-ID", nz(o.getZaehlernummer()) + " / " + nz(o.getMaloId())},
                 {"Bisheriger Lieferant", nz(o.getVorversorger())},
-                {"Unterschrift (Textform)", o.getUnterschriftName() + ", " + DT.format(o.getUnterschriftAm())},
+                {o.getSignaturweg() == de.energieportal.ordering.Enums.Signaturweg.OFFLINE ? "Unterschrift (auf Papier, Scan archiviert)" : "Unterschrift (Textform)",
+                        o.getUnterschriftName() + ", " + (o.getSignaturweg() == de.energieportal.ordering.Enums.Signaturweg.OFFLINE ? d(LocalDate.ofInstant(o.getUnterschriftAm(), ZONE)) : DT.format(o.getUnterschriftAm()))},
         });
 
         String[][] rows = consents.stream()
@@ -99,7 +100,7 @@ final class OrderConfirmationPdf {
         return out.toByteArray();
     }
 
-    private static void section(org.openpdf.text.Document doc, String title, String[][] rows) {
+    static void section(org.openpdf.text.Document doc, String title, String[][] rows) {
         doc.add(spacer());
         doc.add(new Paragraph(title, H2));
         PdfPTable table = new PdfPTable(new float[]{34, 66});
@@ -112,7 +113,7 @@ final class OrderConfirmationPdf {
         doc.add(table);
     }
 
-    private static PdfPCell cell(String text, boolean key) {
+    static PdfPCell cell(String text, boolean key) {
         PdfPCell c = new PdfPCell(new Phrase(text == null ? "" : text, key ? S : N));
         c.setBorder(Rectangle.BOTTOM);
         c.setBorderColor(LINE);
@@ -120,14 +121,14 @@ final class OrderConfirmationPdf {
         return c;
     }
 
-    private static Paragraph spacer() { Paragraph p = new Paragraph(" ", N); p.setSpacingAfter(2); return p; }
-    private static String eur(BigDecimal v) { return v == null ? "" : NumberFormat.getCurrencyInstance(Locale.GERMANY).format(v); }
-    private static String num(BigDecimal v) { return v == null ? "" : NumberFormat.getNumberInstance(Locale.GERMANY).format(v); }
-    private static String d(LocalDate v) { return D.format(v); }
-    private static String nz(String s) { return s == null || s.isBlank() ? "–" : s; }
-    private static String join(String... p) { return String.join(" ", java.util.Arrays.stream(p).filter(x -> x != null && !x.isBlank()).toList()); }
+    static Paragraph spacer() { Paragraph p = new Paragraph(" ", N); p.setSpacingAfter(2); return p; }
+    static String eur(BigDecimal v) { return v == null ? "" : NumberFormat.getCurrencyInstance(Locale.GERMANY).format(v); }
+    static String num(BigDecimal v) { return v == null ? "" : NumberFormat.getNumberInstance(Locale.GERMANY).format(v); }
+    static String d(LocalDate v) { return D.format(v); }
+    static String nz(String s) { return s == null || s.isBlank() ? "–" : s; }
+    static String join(String... p) { return String.join(" ", java.util.Arrays.stream(p).filter(x -> x != null && !x.isBlank()).toList()); }
 
-    private static String label(String typ) {
+    static String label(String typ) {
         return switch (typ) {
             case "AGB" -> "AGB des Lieferanten";
             case "DATENSCHUTZ" -> "Datenschutzhinweise";

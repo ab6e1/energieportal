@@ -43,6 +43,7 @@ class AuthController {
     private final SecurityContextRepository contextRepo;
     private final IdentityService identity;
     private final RateLimiter limiter;
+    @org.springframework.beans.factory.annotation.Autowired private PasswordResetService resets;
 
     AuthController(AuthenticationManager authManager, SecurityContextRepository contextRepo, IdentityService identity, RateLimiter limiter) {
         this.authManager = authManager;
@@ -132,6 +133,25 @@ class AuthController {
     @PostMapping("/password")
     ResponseEntity<Void> changePassword(@Valid @RequestBody PasswordRequest req) {
         identity.changePassword(identity.currentUser().id(), req.aktuell(), req.neu());
+        return ResponseEntity.noContent().build();
+    }
+
+    record ResetRequest(@NotBlank @Email @Size(max = 254) String email) {}
+    record ResetConfirm(@NotBlank @Size(max = 100) String token, @NotBlank @Size(min = 12, max = 128) String neu) {}
+
+    /** Antwortet immer gleich (204), damit nicht erkennbar ist, ob ein Konto existiert. */
+    @PostMapping("/password-reset/request")
+    ResponseEntity<Void> requestReset(@Valid @RequestBody ResetRequest req, HttpServletRequest request) {
+        limiter.check("reset-ip:" + ClientIp.of(request), 10, 3600);
+        limiter.check("reset-mail:" + req.email().toLowerCase(), 3, 3600);
+        resets.requestReset(req.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password-reset")
+    ResponseEntity<Void> reset(@Valid @RequestBody ResetConfirm req, HttpServletRequest request) {
+        limiter.check("reset-confirm:" + ClientIp.of(request), 20, 3600);
+        resets.resetPassword(req.token(), req.neu());
         return ResponseEntity.noContent().build();
     }
 

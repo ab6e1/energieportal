@@ -16,6 +16,8 @@ public class Consent {
     @Column(nullable = false) private boolean erteilt;
     @Column(nullable = false) private Instant zeitpunkt;
     private String ip;
+    /** ONLINE (Checkbox im Portal) oder PAPIER (angekreuzt und unterschrieben, Scan im Dokumentenarchiv). */
+    @Column(nullable = false) private String nachweis = "ONLINE";
 
     protected Consent() {}
 
@@ -29,8 +31,15 @@ public class Consent {
         this.ip = ip;
     }
 
+    Consent(UUID auftragId, ConsentTyp typ, String textVersion, boolean erteilt, Instant zeitpunkt, String nachweis) {
+        this(auftragId, typ, textVersion, erteilt, null);
+        this.zeitpunkt = zeitpunkt;
+        this.nachweis = nachweis;
+    }
+
     public ConsentTyp getTyp() { return typ; }
     public String getTextVersion() { return textVersion; }
     public boolean isErteilt() { return erteilt; }
     public Instant getZeitpunkt() { return zeitpunkt; }
+    public String getNachweis() { return nachweis; }
 }

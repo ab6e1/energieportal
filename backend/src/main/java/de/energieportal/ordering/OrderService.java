@@ -14,6 +14,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -131,6 +132,73 @@ public class OrderService {
         }
         events.publishEvent(new OrderSubmitted(o.getId(), o.getDistributionId(), o.getKundeUserId(), t.getId(),
                 t.getVersion(), o.getUnterschriftName(), ip, audit));
+        return o;
+    }
+
+    // ---------- Vertrieb: Erfassung für Kunden, Offline-Unterschrift ----------
+
+    @Transactional
+    public Order createDraftFor(CurrentUser staff, CurrentUser kunde, OrderData data) {
+        if (!staff.isStaff()) throw DomainException.forbidden();
+        Order o = Order.draft(kunde.id(), staff.id());
+        applyData(o, data);
+        return orders.save(o);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Order> capturedBy(CurrentUser staff) {
+        return orders.findByErfasstVonUserIdAndKundeUserIdNotOrderByCreatedAtDesc(staff.id(), staff.id());
+    }
+
+    /** Prüfung vor dem Ausdruck des Auftragsformulars (gleiche Regeln wie online). */
+    @Transactional(readOnly = true)
+    public List<String> missingForOffline(UUID id) {
+        Order o = get(id);
+        return validate(o, tariffs.get(o.getTariffId()));
+    }
+
+    /**
+     * Offline-Abschluss: Der Kunde hat das ausgedruckte Auftragsformular unterschrieben (inkl. angekreuzter Erklärungen);
+     * der Vertrieb erfasst die Angaben vom Papier und hinterlegt den Scan ({@code dokumentId}).
+     */
+    @Transactional
+    public Order submitOffline(CurrentUser staff, UUID id, Map<ConsentTyp, Boolean> given, String unterschriftName,
+                               LocalDate unterschriebenAm, UUID dokumentId, String idempotencyKey) {
+        if (!staff.isStaff()) throw DomainException.forbidden();
+        if (idempotencyKey != null) {
+            Optional<Order> existing = orders.findByIdempotencyKey(idempotencyKey);
+            if (existing.isPresent()) return existing.get();
+        }
+        Order o = get(id);
+        if (!o.getErfasstVonUserId().equals(staff.id()) && !staff.roles().contains(de.energieportal.identity.Role.ADMIN))
+            throw DomainException.notFound("Auftrag");
+        if (o.getStatus() != OrderStatus.ENTWURF) throw DomainException.conflict("Der Auftrag ist bereits eingereicht.");
+        if (unterschriebenAm == null || unterschriebenAm.isAfter(LocalDate.now()) || unterschriebenAm.isBefore(LocalDate.now().minusDays(30)))
+            throw DomainException.invalid("Das Unterschriftsdatum muss in den letzten 30 Tagen liegen.");
+        Tariff t = tariffs.requireBookable(o.getTariffId(), o.getPlz());
+        if (t.getVersion() != o.getTariffVersion()) throw DomainException.conflict("Der Tarif wurde geändert. Bitte Formular neu drucken.");
+        List<String> errors = new ArrayList<>(validate(o, t));
+        Map<ConsentTyp, Boolean> c = given == null ? Map.of() : given;
+        for (ConsentTyp typ : requiredConsents(o))
+            if (!Boolean.TRUE.equals(c.get(typ))) errors.add("Auf dem Formular nicht angekreuzt: " + typ);
+        String expectedName = (o.getVorname() + " " + o.getNachname()).trim();
+        if (unterschriftName == null || !unterschriftName.trim().equalsIgnoreCase(expectedName))
+            errors.add("Unterzeichner muss der Vertragspartner (" + expectedName + ") sein.");
+        if (!errors.isEmpty()) throw DomainException.invalid("Der Auftrag ist unvollständig.", errors);
+
+        Instant signed = unterschriebenAm.atTime(12, 0).atZone(java.time.ZoneId.of("Europe/Berlin")).toInstant();
+        PriceQuote q = PriceQuote.of(t, o.getJahresverbrauchKwh());
+        o.submitOffline(unterschriftName.trim(), signed, dokumentId, q.jahreskostenEur(), q.abschlagEurMonat(), newVertragskennung(), idempotencyKey);
+        Map<String, String> audit = new TreeMap<>();
+        for (ConsentTyp typ : ConsentTyp.values()) {
+            boolean ok = Boolean.TRUE.equals(c.get(typ));
+            consents.save(new Consent(o.getId(), typ, textVersions.get(typ), ok, signed, "PAPIER"));
+            audit.put(typ.name(), (ok ? "ja" : "nein") + "@" + textVersions.get(typ) + "/Papier");
+        }
+        audit.put("erfasstDurch", staff.id().toString());
+        audit.put("scan", dokumentId.toString());
+        events.publishEvent(new OrderSubmitted(o.getId(), o.getDistributionId(), o.getKundeUserId(), t.getId(),
+                t.getVersion(), o.getUnterschriftName(), "offline", audit));
         return o;
     }
 

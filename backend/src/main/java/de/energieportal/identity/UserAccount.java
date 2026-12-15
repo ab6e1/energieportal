@@ -22,6 +22,8 @@ public class UserAccount {
     @Column(name = "mfa_enabled", nullable = false) private boolean mfaEnabled;
     @Column(name = "mfa_last_step") private Long mfaLastStep;
     @Column(name = "password_changed_at") private Instant passwordChangedAt;
+    /** false: vom Vertrieb angelegtes Kundenkonto, das der Kunde über die Einladung noch nicht übernommen hat. */
+    @Column(nullable = false) private boolean aktiviert = true;
 
     protected UserAccount() {}
 
@@ -57,6 +59,9 @@ public class UserAccount {
     boolean isLocked() { return lockedUntil != null && lockedUntil.isAfter(Instant.now()); }
     void setEnabled(boolean enabled) { this.enabled = enabled; }
     void changePassword(String hash) { this.passwordHash = hash; this.passwordChangedAt = Instant.now(); }
+    void activate() { this.aktiviert = true; }
+    void markInvited() { this.aktiviert = false; }
+    public boolean isAktiviert() { return aktiviert; }
 
     void enableMfa(String secretEnc) { this.mfaSecretEnc = secretEnc; this.mfaEnabled = true; this.mfaLastStep = null; }
     void resetMfa() { this.mfaSecretEnc = null; this.mfaEnabled = false; this.mfaLastStep = null; }
