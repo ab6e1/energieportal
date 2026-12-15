@@ -44,7 +44,7 @@ async function staffLogin(mail, next) {
     await page.getByLabel("Code", { exact: true }).fill(totp(fs.readFileSync(store, "utf8").trim()));
   }
   await page.getByRole("button", { name: "Bestätigen" }).click();
-  await page.waitForURL(new RegExp(next));
+  await page.waitForURL((u) => u.pathname === next);
 }
 
 // 1. Registrierung und Bestellung

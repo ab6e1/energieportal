@@ -15,6 +15,9 @@ Modularer Monolith nach dem Architektur-Dokument (Spring Boot 4.2 + Spring Modul
 | `documents` | Eingangsbestätigung mit Vertragszusammenfassung als PDF (OpenPDF), Download nur für Eigentümer |
 | `communication` | E-Mail-Outbox mit Nachrichtenprotokoll; SMTP über `spring.mail.*`, ohne SMTP nur Protokoll |
 | `privacy` | Datenexport (Art. 15/20 DSGVO) |
+| `business` | Gewerbe: Anfrage ohne Konto → individuelles Angebot (PDF, netto) → Annahme online per persönlichem Link oder offline per Upload des unterschriebenen PDFs |
+| `meetings` | Kunden- und Teamtermine auf eigenem Jitsi-Server; Zutritt nur per JWT (HS256), Raum offen 15 min vor bis 30 min nach dem Termin |
+| `commissions` | Provisionsregeln je Distribution/Sparte/Kundengruppe, Anspruch bei Annahme, Storno bei Widerruf (Rückforderung), Abrechnung, CSV-Export |
 
 Events: `OrderSubmitted` → (asynchron, Outbox) Übergabeaufgabe; alle Erklärungen synchron ins Audit-Log.
 
@@ -36,6 +39,7 @@ Demo-Tarife sind **fiktiv**.
 | `PUBLIC_BASE_URL` | öffentliche Adresse (Links in E-Mails/PDF) |
 | `SPRING_MAIL_HOST/PORT/USERNAME/PASSWORD`, `MAIL_FROM` | SMTP (EU-Anbieter, AV-Vertrag) |
 | `DB_URL/DB_USER/DB_PASSWORD` | PostgreSQL |
+| `JITSI_BASE_URL`, `JITSI_APP_ID`, `JITSI_APP_SECRET` (≥ 32 Byte), `JITSI_SUBJECT` | Jitsi mit JWT-Auth (docker-jitsi-meet: `ENABLE_AUTH=1`, `AUTH_TYPE=jwt`, gleiche App-ID/Secret) |
 | `server.forward-headers-strategy=native` | hinter Reverse-Proxy, damit IP-Protokoll und Anfragebegrenzung stimmen |
 
 ## Sicherheitsmerkmale
@@ -49,9 +53,10 @@ Keine Tracking-Cookies: nur technisch notwendige Session-/CSRF-Cookies, daher ke
 ```bash
 cd backend && mvn test        # benötigt DB energieportal_test (TEST_DB_URL)
 scripts/smoke-test.sh         # API-Durchstich gegen laufendes Backend
-node scripts/e2e.mjs          # Browser-Durchstich (playwright-core + Chrome)
+node scripts/e2e.mjs          # Browser-Durchstich Privatkunden (playwright-core + Chrome)
+node scripts/e2e-gewerbe.mjs  # Browser-Durchstich Gewerbe, Termin, Angebot, Provision
 ```
 
 ## Noch nicht enthalten (nächste Inkremente)
-Gewerbe-Angebote, Termine/Jitsi, Provisionen, Vertragsübersicht/Zählerstände, Offline-Annahme (Upload unterschriebener PDFs),
+Vertragsübersicht/Zählerstände, Offline-Annahme auch für Privataufträge, Kalender-Einladung (ICS),
 Betrieb (Docker-Images, Reverse-Proxy, Backups, Monitoring), S3-Dokumentablage, Lieferanten-API-Adapter.

@@ -24,8 +24,11 @@ class BusinessController {
     private final BusinessService service;
     private final IdentityService identity;
     private final RateLimiter limiter;
+    private final de.energieportal.distribution.DistributionService distributions;
 
-    BusinessController(BusinessService service, IdentityService identity, RateLimiter limiter) {
+    BusinessController(BusinessService service, IdentityService identity, RateLimiter limiter,
+                       de.energieportal.distribution.DistributionService distributions) {
+        this.distributions = distributions;
         this.service = service;
         this.identity = identity;
         this.limiter = limiter;
@@ -80,6 +83,13 @@ class BusinessController {
     // ---------- Vertrieb ----------
 
     record InquiryRow(Inquiry anfrage, List<Offer> angebote) {}
+
+    record DistributionRef(UUID id, String name) {}
+
+    @GetMapping("/api/vertrieb/distributions")
+    List<DistributionRef> distributions() {
+        return distributions.all().stream().map(d -> new DistributionRef(d.getId(), d.getName())).toList();
+    }
 
     @GetMapping("/api/vertrieb/anfragen")
     List<Inquiry> inquiries() { return service.inquiries(); }

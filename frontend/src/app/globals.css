@@ -97,3 +97,4 @@ footer .btn { color: var(--accent); margin-right: 0; }
 @media print { .nav, footer, .btn { display: none !important; } body { background: #fff; } .card { box-shadow: none; } }
 .qr { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; }
 .code-input { font-size: 28px; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; max-width: 240px; }
+.nav-inner > a, .nav-inner > button { white-space: nowrap; } .nav-inner { overflow-x: auto; scrollbar-width: none; }

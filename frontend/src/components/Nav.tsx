@@ -16,12 +16,17 @@ export function Nav() {
       <div className="nav-inner">
         <Link href="/" className="brand"><span className="brand-mark" aria-hidden />Energieportal</Link>
         {!user?.staff && link("/tarife", "Tarife")}
+        {!user?.staff && link("/gewerbe", "Gewerbe")}
+        {has("VERTRIEB", "ADMIN") && link("/vertrieb", "Anfragen")}
+        {user?.staff && link("/termine", "Termine")}
+        {has("VERTRIEB", "ADMIN") && link("/provisionen", "Provisionen")}
         {user && !user.staff && link("/konto", "Mein Konto")}
         {has("BACKOFFICE", "ADMIN") && link("/backoffice", "Übergaben")}
         {has("BACKOFFICE", "ADMIN") && link("/backoffice/erklaerungen", "Erklärungen")}
         {has("BACKOFFICE", "ADMIN") && link("/backoffice/nachrichten", "Nachrichten")}
         {has("ADMIN") && link("/admin/tarife", "Tarife pflegen")}
         {has("ADMIN") && link("/admin/benutzer", "Benutzer")}
+        {has("ADMIN") && link("/admin/provisionen", "Regeln")}
         {user === null && link("/anmelden", "Anmelden")}
         {user && (
           <button className="btn plain small" onClick={async () => { await logout(); router.push("/"); }}>

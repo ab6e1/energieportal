@@ -100,3 +100,51 @@ export const statusLabel: Record<OrderStatus, string> = {
   ENTWURF: "Entwurf", EINGEREICHT: "Eingereicht", UEBERGEBEN: "An Lieferanten übergeben",
   ANGENOMMEN: "Angenommen", ABGELEHNT: "Abgelehnt", WIDERRUFEN: "Widerrufen", GEKUENDIGT: "Gekündigt",
 };
+
+// ---------- Inkrement 3: Gewerbe, Termine, Provisionen ----------
+
+export type InquiryStatus = "NEU" | "IN_BEARBEITUNG" | "ANGEBOT_VERSENDET" | "GEWONNEN" | "VERLOREN";
+export interface Inquiry {
+  id: string; firma: string; ansprechpartner: string; email: string; telefon: string | null; plz: string; ort: string | null;
+  stromKwh: number | null; gasKwh: number | null; abnahmestellen: number; nachricht: string | null; status: InquiryStatus;
+  zugewiesenUserId: string | null; eingangAm: string; updatedAt: string;
+}
+export type OfferStatus = "ENTWURF" | "VERSENDET" | "ANGENOMMEN" | "ABGELEHNT" | "ZURUECKGEZOGEN";
+export interface Offer {
+  id: string; anfrageId: string; nummer: string; distributionId: string; lieferant: string; sparte: Sparte;
+  jahresverbrauchKwh: number; arbeitspreisCt: number; grundpreisEurMonat: number; laufzeitMonate: number;
+  preisgarantieBis: string | null; gueltigBis: string; bemerkung: string | null; provisionEur: number | null;
+  status: OfferStatus; createdAt: string; versendetAm: string | null; entschiedenAm: string | null;
+  annahmeWeg: "ONLINE" | "OFFLINE" | null; annahmeName: string | null; dokumentId: string | null;
+  unterschriftDokumentId: string | null; jahreskostenNettoEur: number; expired: boolean;
+}
+export interface PublicOffer { angebot: Offer; firma: string; ansprechpartner: string; abgelaufen: boolean }
+
+export interface Participant { id: string; name: string; email: string; userId: string | null; moderator: boolean; extern: boolean }
+export interface Meeting {
+  id: string; titel: string; beschreibung: string | null; typ: "KUNDENTERMIN" | "TEAMMEETING"; beginn: string; ende: string;
+  organisatorUserId: string; anfrageId: string | null; status: "GEPLANT" | "ABGESAGT"; teilnehmer: Participant[];
+}
+export interface PublicMeeting { titel: string; beschreibung: string | null; beginn: string; ende: string; name: string; status: "GEPLANT" | "ABGESAGT" }
+export interface Join { url: string; gueltigAb: string; gueltigBis: string }
+
+export interface Commission {
+  id: string; quelle: "AUFTRAG" | "ANGEBOT"; kennung: string; sparte: Sparte; kundengruppe: "PRIVAT" | "GEWERBE";
+  jahresverbrauchKwh: number; betragEur: number; status: "ERWARTET" | "ABGERECHNET" | "STORNIERT"; rueckforderung: boolean;
+  entstandenAm: string; abgerechnetAm: string | null; abrechnungRef: string | null;
+}
+export interface CommissionOverview {
+  von: string; bis: string;
+  summe: { erwartet: number; abgerechnet: number; storniert: number; rueckforderungen: number; anzahl: number };
+  monate: { monat: string; betrag: number; anzahl: number }[];
+  positionen: { provision: Commission; vermittler: string; distribution: string; ohneRegel: boolean }[];
+}
+export interface CommissionRule { id: string; distributionId: string; sparte: Sparte; kundengruppe: "PRIVAT" | "GEWERBE"; fixEur: number; proMwhEur: number; gueltigAb: string }
+
+export const inquiryStatusLabel: Record<InquiryStatus, string> = {
+  NEU: "Neu", IN_BEARBEITUNG: "In Bearbeitung", ANGEBOT_VERSENDET: "Angebot versendet", GEWONNEN: "Gewonnen", VERLOREN: "Verloren",
+};
+export const offerStatusLabel: Record<OfferStatus, string> = {
+  ENTWURF: "Entwurf", VERSENDET: "Versendet", ANGENOMMEN: "Angenommen", ABGELEHNT: "Abgelehnt", ZURUECKGEZOGEN: "Zurückgezogen",
+};
+export const kwh = (v: number | null | undefined) => (v == null ? "–" : `${new Intl.NumberFormat("de-DE").format(v)} kWh`);
